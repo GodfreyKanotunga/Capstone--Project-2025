@@ -5,7 +5,14 @@ import sys
 import re
 import os
 
-DB_HOST     = os.environ.get("DB_HOST", "mysql.clarksonmsda.org")
+# Optional: load settings from a local .env file if python-dotenv is installed.
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+DB_HOST    = os.environ.get("DB_HOST", "mysql.clarksonmsda.org")
 DB_PORT     = int(os.environ.get("DB_PORT", 3306))
 DB_USER     = os.environ.get("DB_USER", "")
 DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
@@ -125,7 +132,7 @@ def try_procedure(cursor, db_name, procedure_names):
     last_error = None
     for proc_name in procedure_names:
         try:
-            cursor.execute(f"CALL {db_name}.{proc_name}()")
+            cursor.execute(f"CALL `{db_name}`.`{proc_name}`()")
             columns = [desc[0] for desc in cursor.description] if cursor.description else []
             rows    = cursor.fetchall() if cursor.description else []
             while cursor.nextset():
@@ -148,6 +155,9 @@ def try_procedure(cursor, db_name, procedure_names):
 def infer_status(columns, rows):
     cols_lower = [c.lower() for c in columns]
     all_rows   = rows or []
+
+    if not all_rows:
+        return "UNKNOWN", "procedure returned no rows"
 
     diff_idxs = [cols_lower.index(c) for c in DIFFERENCE_COLUMNS if c in cols_lower]
     if diff_idxs:
@@ -193,7 +203,7 @@ def determine_status(columns, rows):
     detail     = " | ".join(f"{col}={val}" for col, val in zip(columns, first_row))
 
     for sc in STATUS_COLUMNS:
-        if sc in cols_lower:
+        if sc in cols_lower and first_row:
             idx    = cols_lower.index(sc)
             status = str(first_row[idx]).strip().upper()
             return status, detail, f"explicit {sc} column"
@@ -281,6 +291,9 @@ def save_to_csv(all_results, filename):
         "student", "section", "database", "check",
         "procedure", "status", "note", "detail", "timestamp",
     ]
+    out_dir = os.path.dirname(filename)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     with open(filename, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
