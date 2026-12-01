@@ -405,6 +405,12 @@ MANUAL_STUDENTS = [
 
 ## Limitations
 
+### Funding
+
+The main limitation came from the department: there was no funding for LLM API tokens. The planned next phase was to test large language models (such as Claude, ChatGPT, Gemini and Llama) against human grading of the same student work. Each model is paid for per token, and grading close to 300 student accounts across several models needs a real budget. Without that funding, this phase could not go ahead, so the current validator is fully rule-based and makes no LLM calls.
+
+### Technical
+
 - Naming patterns are set for the Spring 2026 sections. Other terms need `TAG` updated, and different naming styles may need `MANUAL_STUDENTS`.
 - Only four checks are covered: the revenue fact table and the customer, product and store dimensions.
 - The generic fallback matches tables by keyword, so unusual table names may be missed or matched wrongly. Results marked GENERIC should be spot-checked.
@@ -429,7 +435,7 @@ v2 needs `DB_USER` and `DB_PASSWORD` set, checks DS databases only, and saves on
 
 ## Future Work
 
-- **Compare AI grading with human grading.** Run the same student work through several large language models (such as Claude, ChatGPT, Gemini and Llama) through their APIs, and compare their grades with each other and with human grading. This next phase is with Professor Shafique Chaudhry.
+- **Compare AI grading with human grading.** Run the same student work through several large language models (such as Claude, ChatGPT, Gemini and Llama) through their APIs, and compare their grades with each other and with human grading. This next phase is with Professor Shafique Chaudhry and can proceed once funding for API tokens is in place.
 - **Per-student feedback files** that students can use to fix their ETL.
 - **Settings file** for naming patterns, procedure names and keywords, so no code changes are needed each semester.
 - **Value checks**, such as comparing revenue totals, not just row counts.
