@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Validator reports contain student usernames and results -- keep them out of GitHub
+validation_report_*.csv
+zagimore_validation_*.xlsx
+reports/
